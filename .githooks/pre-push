@@ -1,0 +1,25 @@
+#!/bin/sh
+# Git provides one line per updated ref. Never validate a different checkout.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if [ "$#" -gt 0 ]; then
+  check=false
+  while read -r ref oid dest previous; do
+    case "$oid" in *[!0]*) ;; *) continue ;; esac
+    if [ "$(git rev-parse "$oid^{commit}")" != "$(git rev-parse HEAD)" ]; then
+      echo "Push one checked-out revision at a time." >&2
+      exit 1
+    fi
+    check=true
+  done
+  "$check" || exit 0
+fi
+git diff --quiet HEAD -- || { echo "Commit or set aside tracked changes before pushing." >&2; exit 1; }
+./scripts/public_safety_scan.sh
+swift build -c release --product AgentFannyPack
+swift run -c release AgentFannyPackTests
+./scripts/package_app.sh 0.1.2 dist
+app=".build/package-stage/Agent Fanny Pack.app"
+codesign --verify --deep --strict "$app"
+(cd dist && shasum -a 256 -c Agent-Fanny-Pack-0.1.2.zip.sha256)
+file "$app/Contents/MacOS/AgentFannyPack" | grep 'universal binary'

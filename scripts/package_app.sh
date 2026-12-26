@@ -24,8 +24,8 @@ cd "$PROJECT_DIR"
 swift build --disable-sandbox -c release --product AgentFannyPack --triple arm64-apple-macosx13.0 --scratch-path "$ARM_SCRATCH"
 swift build --disable-sandbox -c release --product AgentFannyPack --triple x86_64-apple-macosx13.0 --scratch-path "$INTEL_SCRATCH"
 
-ARM_BIN="$ARM_SCRATCH/arm64-apple-macosx/release/AgentFannyPack"
-INTEL_BIN="$INTEL_SCRATCH/x86_64-apple-macosx/release/AgentFannyPack"
+ARM_BIN="$(swift build -c release --triple arm64-apple-macosx13.0 --scratch-path "$ARM_SCRATCH" --show-bin-path)/AgentFannyPack"
+INTEL_BIN="$(swift build -c release --triple x86_64-apple-macosx13.0 --scratch-path "$INTEL_SCRATCH" --show-bin-path)/AgentFannyPack"
 test -x "$ARM_BIN"
 test -x "$INTEL_BIN"
 

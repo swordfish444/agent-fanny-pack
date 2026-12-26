@@ -208,3 +208,7 @@ Never commit real account data, screenshots, home paths, tokens, auth files, or 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Local push checks
+
+Run `git config --local core.hooksPath .githooks` once in each clone. Run `.githooks/pre-push` to check a clean committed checkout by hand. Checks run on the pushing machine. Use macOS with Swift and Xcode for the safety scan, release build, tests and universal package verification.
